@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>沙沙幫你慶生</title>
+<meta name="description" content="填上壽星的名字，沙沙和六位好朋友幫你辦一場小小的生日派對。">
+<meta name="theme-color" content="#fff4e2">
+<link rel="stylesheet" href="style.css?v=20261207b">
+</head>
+<body>
+<!-- 上方三角旗，純裝飾 -->
+<svg class="bunting" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 6 Q200 30 400 6" fill="none" stroke="#3b2a1e" stroke-width="2.5"/>
+  <g stroke="#3b2a1e" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M14 9 L40 13 L25 34Z" fill="#ff9fb3"/><path d="M58 15 L84 18 L69 38Z" fill="#ffd36b"/>
+    <path d="M102 19 L128 21 L113 40Z" fill="#8fd6a8"/><path d="M146 22 L172 23 L158 40Z" fill="#8cc4f2"/>
+    <path d="M190 23 L216 23 L203 40Z" fill="#ff9fb3"/><path d="M234 23 L260 22 L246 40Z" fill="#ffd36b"/>
+    <path d="M278 21 L304 19 L291 40Z" fill="#8fd6a8"/><path d="M322 18 L348 15 L335 38Z" fill="#8cc4f2"/>
+    <path d="M366 13 L392 9 L379 34Z" fill="#ff9fb3"/>
+  </g>
+</svg>
+<button id="mute" class="mute" type="button" aria-label="音效開關">🔊</button>
+
+<main id="app">
+  <!-- 建卡 -->
+  <section class="screen" id="sCreate" hidden>
+    <h1 class="logo">沙沙幫你慶生</h1>
+    <div class="host">
+      <img class="host-img bob" src="assets/sasa_hi.webp" alt="沙沙">
+      <p class="bubble">告訴我壽星是誰，我跟朋友們來準備派對。</p>
+    </div>
+    <form id="form" class="paper" autocomplete="off">
+      <label>壽星的名字<input id="fTo" maxlength="12" required placeholder="例如：小美"></label>
+      <label>你的名字<input id="fFrom" maxlength="12" required placeholder="例如：阿哲"></label>
+      <label>想對壽星說的話<textarea id="fMsg" maxlength="120" rows="3" required placeholder="例如：謝謝你這一年一直陪我，生日快樂。"></textarea><small class="count" id="fCount">0 / 120</small></label>
+      <button class="btn big" type="submit">做好了，產生連結</button>
+    </form>
+    <div id="made" class="paper" hidden>
+      <p class="made-t">派對準備好了。把連結傳給 <b id="mTo"></b>。</p>
+      <input id="mLink" class="link" readonly aria-label="生日卡連結">
+      <div class="row">
+        <button class="btn" type="button" id="mCopy">複製連結</button>
+        <button class="btn" type="button" id="mShare" hidden>傳給朋友</button>
+        <a class="btn ghost" id="mTry" href="#">先自己玩一次</a>
+      </div>
+      <p class="hint">名字和祝福只存在這條連結裡，不會上傳到任何地方。</p>
+      <button class="link-btn" type="button" id="mEdit">回去改一下</button>
+    </div>
+    <div class="friends-row" aria-hidden="true">
+      <img src="assets/mimi.webp" alt=""><img src="assets/guadi.webp" alt=""><img src="assets/shaishai.webp" alt="">
+      <img src="assets/hulu.webp" alt=""><img src="assets/gaga.webp" alt=""><img src="assets/shishi.webp" alt="">
+    </div>
+  </section>
+
+  <!-- 邀請函 -->
+  <section class="screen" id="sInvite" hidden>
+    <button class="envelope" id="envelope" type="button" aria-label="打開邀請函">
+      <span class="env-letter"><small>生日派對邀請函</small><b>🎂</b><small>今天要幫你慶生</small></span>
+      <span class="env-body"><span class="env-label"><small>給</small><b id="iTo"></b><small>寄件人：<span id="iFrom"></span></small></span></span>
+      <svg class="env-flap" viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true"><path d="M6 4 H294 L150 116Z" fill="#ff8aa3" stroke="#3b2a1e" stroke-width="5" stroke-linejoin="round"/></svg>
+      <span class="env-seal" aria-hidden="true">♥</span>
+    </button>
+    <p class="tap-hint">點信封打開</p>
+  </section>
+
+  <!-- 三個小遊戲 -->
+  <section class="screen" id="sGame" hidden>
+    <ol class="steps" id="steps"><li data-s="1">翻牌</li><li data-s="2">找沙沙</li><li data-s="3">刮開</li></ol>
+    <div class="host small">
+      <img class="host-img" id="hostImg" src="assets/sasa_hi.webp" alt="沙沙">
+      <p class="bubble" id="say" aria-live="polite"></p>
+    </div>
+
+    <div class="stage" id="g1" hidden>
+      <div class="cards" id="cards"></div>
+      <p class="meta" id="moves"></p>
+    </div>
+
+    <div class="stage" id="g2" hidden>
+      <div class="dark" id="dark" tabindex="0" role="application" aria-label="暗暗的派對房間。拖曳或用方向鍵移動手電筒，找到沙沙。">
+        <div class="room" id="room"></div>
+        <div class="shade" id="shade"></div>
+      </div>
+      <p class="meta">手指按住拖曳，或用方向鍵</p>
+    </div>
+
+    <div class="stage" id="g3" hidden>
+      <div class="scratch" id="scratch">
+        <div class="note">
+          <img src="assets/sasa_love.webp" alt="" class="note-img">
+          <p class="note-to">給 <b id="nTo"></b></p>
+          <p class="note-msg" id="nMsg"></p>
+          <p class="note-from">— <span id="nFrom"></span></p>
+        </div>
+        <canvas id="scratchCv" aria-hidden="true"></canvas>
+      </div>
+    </div>
+
+    <div class="row center">
+      <button class="btn" type="button" id="next" hidden></button>
+    </div>
+  </section>
+
+  <!-- 派對 -->
+  <section class="screen" id="sParty" hidden>
+    <h2 class="hb">生日快樂<br><b id="pTo"></b></h2>
+    <div class="party" id="party">
+      <div class="crew" id="crew"></div>
+      <div class="cake" id="cake" aria-hidden="true">
+        <div class="candles" id="candles"></div>
+        <div class="tier t2"></div>
+        <div class="tier t1"></div>
+        <div class="plate"></div>
+      </div>
+    </div>
+    <div class="row center"><button class="btn big" type="button" id="blow">許個願，吹蠟燭</button></div>
+    <div id="after" hidden>
+      <p class="from-line"><span id="pFrom"></span>和沙沙的朋友們一起祝你生日快樂。</p>
+      <div class="row center">
+        <a class="btn" href="./">也幫朋友做一張</a>
+        <button class="btn ghost" type="button" id="again">再玩一次</button>
+      </div>
+      <a class="ig-card" href="https://www.instagram.com/sasa.and.friends/" target="_blank" rel="noopener">
+        <img src="assets/sasa_great.webp" alt="">
+        <span><b>追蹤沙沙跟朋友</b><small>每天一點療癒小日常</small><em>@sasa.and.friends ↗</em></span>
+      </a>
+    </div>
+    <canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
+  </section>
+
+  <section class="screen" id="sBad" hidden>
+    <div class="host"><img class="host-img" src="assets/sasa_huh.webp" alt="沙沙"><p class="bubble">這張邀請函好像破掉了，請寄件人再傳一次連結。</p></div>
+    <div class="row center"><a class="btn" href="./">自己做一張</a></div>
+  </section>
+</main>
+
+<script src="sfx.js?v=20261207b"></script>
+<script src="card.js?v=20261207b"></script>
+<script src="app.js?v=20261207b"></script>
+</body>
+</html>
